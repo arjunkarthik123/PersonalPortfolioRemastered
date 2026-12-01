@@ -114,6 +114,8 @@ body {
   line-height: 1.3;
   cursor: pointer;
 }
+/* Bridges the gap to the picture, so moving between them keeps the hover. */
+.place-label::before { content: ""; position: absolute; inset: -12px 0; }
 .place[aria-current] .place-label { background: var(--route); color: #06162d; }
 .map[data-zoom="far"] .place:not([aria-current], :focus-visible) .place-label { display: none; }
 .map[data-zoom="mid"] .place-label { font-size: 0.8125rem; }

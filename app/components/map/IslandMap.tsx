@@ -63,9 +63,9 @@ const regionBounds = Object.fromEntries(
 );
 const regionLabels: { id: RegionId; x: number; y: number }[] = [
   { id: "projects", x: 600, y: 1465 },
-  { id: "coops", x: 1780, y: 42 },
+  { id: "coops", x: 600, y: 42 },
   { id: "extracurriculars", x: 1780, y: 1465 },
-  { id: "academia", x: 600, y: 42 },
+  { id: "academia", x: 1780, y: 42 },
 ];
 
 const cellIcons: Record<string, React.ElementType> = {

@@ -9,9 +9,9 @@ const W = 2400, H = 1500, PAD = 160, COUNT = 1500, PLACE_R = 64, HOME_R = 116;
 const REGIONS = [
   { id: "about", x: 1200, y: 740, r: 250 },
   { id: "projects", x: 600, y: 1070, r: 350 },
-  { id: "coops", x: 1780, y: 420, r: 360 },
+  { id: "coops", x: 640, y: 420, r: 330 },
   { id: "extracurriculars", x: 1830, y: 1080, r: 365 },
-  { id: "academia", x: 640, y: 420, r: 320 },
+  { id: "academia", x: 1780, y: 420, r: 350 },
   { id: "contact", x: 1190, y: 1235, r: 190 },
 ];
 
@@ -22,15 +22,15 @@ const PLACES = {
   "island-pathfinder": ["projects", 700, 925],
   "medical-insurance": ["projects", 765, 1160],
   "la-crime": ["projects", 510, 1225],
-  citi: ["coops", 1640, 350],
-  veoneer: ["coops", 1910, 330],
-  transpire: ["coops", 1790, 570],
+  citi: ["coops", 530, 335],
+  veoneer: ["coops", 785, 345],
+  transpire: ["coops", 645, 560],
   mems: ["extracurriculars", 1670, 985],
   flute: ["extracurriculars", 1900, 945],
   mes: ["extracurriculars", 2030, 1165],
   medt: ["extracurriculars", 1760, 1215],
-  nlp: ["academia", 560, 325],
-  teaching: ["academia", 690, 545],
+  nlp: ["academia", 1730, 325],
+  teaching: ["academia", 1850, 550],
   contact: ["contact", 1190, 1245],
 };
 
@@ -41,8 +41,8 @@ const LINKS = [
   ["about", "extracurriculars", 85],
   ["about", "academia", 85],
   ["about", "contact", 80],
-  ["coops", "extracurriculars", 62],
-  ["academia", "projects", 62],
+  ["academia", "extracurriculars", 62],
+  ["coops", "projects", 62],
 ];
 
 // Seeded randomness, so every run gives the same island.
