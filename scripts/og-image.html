@@ -1,128 +1,119 @@
 <!doctype html>
 <!--
-  Source for app/opengraph-image.png (1200x630).
-  Edit, open in a browser, and capture the 1200x630 card to regenerate the PNG.
+  Source for app/opengraph-image.png (1200x630), drawn from the same island as the site.
+  Run "npx serve ." in the repository root, open /scripts/og-image.html, and capture the
+  1200x630 card to regenerate the PNG.
 -->
 <meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=block" />
 <style>
-  @font-face { font-family: Geist; src: url(../app/fonts/GeistVF.woff); font-weight: 100 900; }
   * { box-sizing: border-box; margin: 0; }
   body { background: #050b18; }
-  #card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #050b18; font-family: Geist, "Segoe UI", sans-serif; color: #f8fafc; }
+  #card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #050b18; font-family: Overpass, "Segoe UI", sans-serif; color: #eaf1fb; }
   svg { position: absolute; inset: 0; }
-  .text { position: absolute; left: 72px; top: 96px; width: 600px; }
-  h1 { font-size: 112px; font-weight: 750; line-height: 0.95; letter-spacing: -0.045em; }
-  .role { margin-top: 34px; font-size: 36px; font-weight: 550; line-height: 1.22; letter-spacing: -0.015em; color: #bfdbfe; }
-  .prev { margin-top: 18px; font-size: 27px; color: #94a3b8; }
+  .text { position: absolute; left: 60px; top: 84px; width: 400px; }
+  h1 { font-size: 104px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
+  .role { margin-top: 26px; font-size: 31px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+  .prev { margin-top: 14px; font-size: 25px; line-height: 1.3; color: #a3b5d1; }
 </style>
 <div id="card">
-  <svg id="mesh" width="1200" height="630" viewBox="0 0 1200 630"></svg>
+  <svg id="map" width="1200" height="630" viewBox="0 0 1200 630"></svg>
   <div class="text">
     <h1>Arjun<br />Karthik</h1>
     <p class="role">Software Engineering &amp;<br />Management at McMaster</p>
-    <p class="prev">Previously at Citi and Veoneer</p>
+    <p class="prev">Previously at Citi<br />and Veoneer</p>
   </div>
 </div>
-<script>
-  const W = 1200, H = 630, PAD = 80;
-  const C = { x: 928, y: 300 }, R = 172;
+<script type="module">
+  const { cells, verts, regions, places } = await (await fetch("../app/data/world.json")).json();
 
-  // Seeded PRNG (mulberry32) so every render is identical.
-  let seed = 11;
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  // Where the island sits on the card.
+  const S = 0.395, OX = 336, OY = 19;
+
+  const SEA = [5, 11, 24], SEA_CELL = [7, 17, 36], SHALLOWS = [12, 33, 66], LAND = [10, 24, 50];
+  const land = {
+    about: [124, 152, 196], projects: [34, 178, 145], coops: [59, 125, 246],
+    extracurriculars: [226, 158, 50], academia: [150, 116, 250], contact: [242, 112, 120],
   };
-
-  // Site 0 is the portrait cell; the rest are terrain.
-  const sites = [{ ...C }];
-  while (sites.length < 330) {
-    const p = { x: -PAD + rand() * (W + 2 * PAD), y: -PAD + rand() * (H + 2 * PAD) };
-    if (Math.hypot(p.x - C.x, p.y - C.y) > R + 14) sites.push(p);
-  }
-
-  // Power diagram: a Voronoi diagram where the portrait carries extra weight.
-  const weight = (i) => (i === 0 ? R * R : 0);
-  function cell(i) {
-    let poly = [[-PAD, -PAD], [W + PAD, -PAD], [W + PAD, H + PAD], [-PAD, H + PAD]].map(([x, y]) => ({ x, y, n: -1 }));
-    const a = sites[i];
-    for (let j = 0; j < sites.length; j++) {
-      if (j === i || !poly.length) continue;
-      const b = sites[j], nx = b.x - a.x, ny = b.y - a.y;
-      const k = (b.x * b.x + b.y * b.y - weight(j) - (a.x * a.x + a.y * a.y - weight(i))) / 2;
-      const d = (p) => nx * p.x + ny * p.y - k;
-      const out = [];
-      for (let q = 0; q < poly.length; q++) {
-        const P = poly[q], Q = poly[(q + 1) % poly.length], dp = d(P), dq = d(Q), t = dp / (dp - dq);
-        const X = { x: P.x + t * (Q.x - P.x), y: P.y + t * (Q.y - P.y) };
-        if (dp <= 0) { out.push(P); if (dq > 0) out.push({ ...X, n: j }); }
-        else if (dq <= 0) out.push({ ...X, n: P.n });
-      }
-      poly = out;
-    }
-    return poly;
-  }
-  const centroid = (p) => {
-    let A = 0, x = 0, y = 0;
-    p.forEach((a, i) => { const b = p[(i + 1) % p.length], c = a.x * b.y - b.x * a.y; A += c; x += (a.x + b.x) * c; y += (a.y + b.y) * c; });
-    return { x: x / (3 * A), y: y / (3 * A) };
+  const hue = {
+    about: "#a9c1e8", projects: "#45d6b2", coops: "#75a7ff",
+    extracurriculars: "#f3b95a", academia: "#b9a1ff", contact: "#ff949b",
   };
+  // id: [picture, "cover" or "logo"]
+  const pictures = {
+    sqrchat: ["thumbs/sqrchat.webp", "cover"], "island-pathfinder": ["thumbs/island.webp", "cover"],
+    "medical-insurance": ["medical_insurance.svg", "cover"], "la-crime": ["thumbs/la-crime.webp", "cover"],
+    citi: ["citi.svg", "logo"], veoneer: ["veoneerlogo.avif", "logo"], transpire: ["transpire.png", "logo"],
+    mems: ["thumbs/mems.webp", "cover"], flute: ["thumbs/flute.webp", "cover"], mes: ["mes.png", "logo"],
+    medt: ["medt.png", "logo"], nlp: ["nlp_lab.png", "logo"], teaching: ["macLogo.svg", "logo"],
+    about: ["arjun.png", "cover"],
+  };
+  const names = [["Academia", "academia", 600, 42], ["Co-ops", "coops", 1780, 42], ["Projects", "projects", 600, 1465], ["Extracurriculars", "extracurriculars", 1780, 1465]];
 
-  // Lloyd relaxation evens out the terrain.
-  let cells = sites.map((_, i) => cell(i));
-  for (let k = 0; k < 8; k++) {
-    sites.forEach((s, i) => { if (i && cells[i].length > 2) Object.assign(s, centroid(cells[i])); });
-    cells = sites.map((_, i) => cell(i));
-  }
+  const mix = (a, b, t) => `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",")})`;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const regionOf = (c) => regions[c.t - 2];
+  const shape = (c) => c.v.map((i) => ({ x: verts[i * 2], y: verts[i * 2 + 1] }));
+  const pts = (list) => list.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
 
-  // Dijkstra over cell adjacency, weighted by terrain height.
-  const height = (p) => 0.5 + 0.25 * Math.sin(p.x / 95 + 1.2) * Math.cos(p.y / 80) + 0.25 * Math.sin((p.x + p.y) / 130);
-  const blocked = (p) => p.y > H - 22 || (p.x < 690 && p.y > 70 && p.y < 520);
-  const edges = cells.map((c) => c.map((v) => v.n).filter((n) => n >= 0));
-  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const from = { x: 84, y: 572 };
-  const start = sites.reduce((b, s, i) => (i && cells[i].length > 2 && gap(s, from) < gap(sites[b], from) ? i : b), 0);
-  const dist = sites.map(() => Infinity), prev = [], done = new Set();
-  dist[start] = 0;
+  // Dijkstra from the portrait to Citi, over land.
+  const from = places.about, goal = places.citi;
+  const cost = cells.map(() => Infinity), prev = [], done = new Set();
+  cost[from] = 0;
   for (;;) {
     let u = -1;
-    dist.forEach((d, i) => { if (!done.has(i) && d < (u < 0 ? Infinity : dist[u])) u = i; });
-    if (u <= 0) break;
+    cost.forEach((d, i) => { if (!done.has(i) && d < (u < 0 ? Infinity : cost[u])) u = i; });
+    if (u < 0 || u === goal) break;
     done.add(u);
-    for (const v of edges[u]) {
-      const w = gap(sites[u], sites[v]) * (1 + 3 * height(sites[v])) * (blocked(sites[v]) ? 40 : 1);
-      if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+    for (const v of cells[u].n) {
+      const d = cost[u] + Math.hypot(cells[u].x - cells[v].x, cells[u].y - cells[v].y);
+      if (d < cost[v]) [cost[v], prev[v]] = [d, u];
     }
   }
   const route = [];
-  for (let u = prev[0]; u !== undefined; u = prev[u]) route.unshift(u);
+  for (let u = goal; u !== undefined; u = prev[u]) route.unshift(cells[u]);
 
-  // Draw.
-  const ramp = [[11, 24, 48], [20, 45, 92], [30, 64, 175], [37, 99, 235], [96, 165, 250]];
-  const mix = (t) => {
-    t = Math.max(0, Math.min(0.999, t)) * (ramp.length - 1);
-    const i = Math.floor(t);
-    return ramp[i].map((c, k) => Math.round(c + (t - i) * (ramp[i + 1][k] - c)));
-  };
-  const pts = (p) => p.map((v) => v.x.toFixed(1) + "," + v.y.toFixed(1)).join(" ");
-  const face = cells[0], last = route[route.length - 1];
-  const q = face.findIndex((v) => v.n === last), e1 = face[q], e2 = face[(q + 1) % face.length];
-  const end = { x: (e1.x + e2.x) / 2, y: (e1.y + e2.y) / 2 };
+  let s = `<g transform="translate(${OX} ${OY}) scale(${S})">`;
 
-  let s = `<defs><clipPath id="face"><polygon points="${pts(face)}"/></clipPath>
-    <linearGradient id="fade"><stop offset=".30" stop-color="#050b18"/><stop offset=".62" stop-color="#050b18" stop-opacity="0"/></linearGradient></defs>`;
-  cells.forEach((c, i) => {
-    if (i === 0 || c.length < 3) return;
-    const near = Math.max(0, 1 - gap(sites[i], C) / 620);
-    s += `<polygon points="${pts(c)}" fill="rgb(${mix(0.08 + 0.75 * near * height(sites[i]) + 0.12 * near)})" stroke="#050b18" stroke-width="2"/>`;
+  // Waves.
+  for (let i = 0; i < 26; i++) {
+    const y = -60 + i * 70, length = 210 + ((i * 53) % 120), height = 9 + ((i * 37) % 9), line = [];
+    for (let x = -880; x <= 2220; x += 24) line.push({ x, y: y + Math.sin((x / length) * Math.PI * 2 + i * 1.7) * height });
+    s += `<polyline points="${pts(line)}" fill="none" stroke="${i % 3 ? "#2f66b8" : "#4f9fe0"}" stroke-opacity=".34" stroke-width="5" stroke-linecap="round" stroke-dasharray="${150 + ((i * 41) % 170)} ${130 + ((i * 67) % 210)}"/>`;
+  }
+
+  // Quiets the waves behind the text.
+  s += `<linearGradient id="fade"><stop offset=".6" stop-color="#050b18" stop-opacity=".75"/><stop offset="1" stop-color="#050b18" stop-opacity="0"/></linearGradient>
+    <rect x="${-OX / S}" y="${-OY / S}" width="${500 / S}" height="${630 / S}" fill="url(#fade)"/>`;
+
+  // Terrain.
+  cells.forEach((c) => {
+    const edge = clamp(Math.min(c.x + 100, c.y + 100, 2500 - c.x, 1600 - c.y) / 320, 0, 1);
+    const fill = c.t === 0 ? mix(SEA, SEA_CELL, (0.4 + c.h / 160) * edge)
+      : c.t === 1 ? mix(SEA_CELL, SHALLOWS, 0.5 + c.h / 200)
+      : mix(LAND, land[regionOf(c)], 0.24 + (c.h / 99) * 0.42);
+    s += `<polygon points="${pts(shape(c))}" fill="${fill}" fill-opacity="${c.t > 1 ? 1 : c.t ? 0.7 : 0.45}" stroke="#050b18" stroke-opacity="${c.t > 1 ? 1 : 0.4}" stroke-width="3"/>`;
   });
-  s += `<rect width="${W}" height="${H}" fill="url(#fade)"/>`;
-  route.forEach((i) => { s += `<polygon points="${pts(cells[i])}" fill="#38bdf8" fill-opacity=".22" stroke="#050b18" stroke-width="2"/>`; });
-  s += `<polyline points="${pts([...route.map((i) => sites[i]), end])}" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${sites[start].x}" cy="${sites[start].y}" r="11" fill="#050b18" stroke="#7dd3fc" stroke-width="6"/>
-    <image href="../app/assets/arjun.png" x="${C.x - 186}" y="${C.y - 178}" width="372" height="361" clip-path="url(#face)" preserveAspectRatio="xMidYMid slice"/>
-    <polygon points="${pts(face)}" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linejoin="round"/>`;
-  document.getElementById("mesh").innerHTML = s;
+
+  s += `<polyline points="${pts(route)}" fill="none" stroke="#050b18" stroke-width="22" stroke-linejoin="round"/>
+    <polyline points="${pts(route)}" fill="none" stroke="#7dd3fc" stroke-width="14" stroke-linejoin="round"/>`;
+
+  // Places, drawn larger than on the site so they read at preview size.
+  for (const [id, node] of Object.entries(places)) {
+    const c = cells[node], grow = id === "about" ? 1.5 : 1.25, colour = id === "citi" || id === "about" ? "#7dd3fc" : hue[regionOf(c)];
+    const face = shape(c).map((p) => ({ x: c.x + (p.x - c.x) * grow, y: c.y + (p.y - c.y) * grow }));
+    const xs = face.map((p) => p.x), ys = face.map((p) => p.y);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    const [file, fit] = pictures[id] ?? [], pad = fit === "logo" ? 24 : 0;
+    s += `<clipPath id="c-${id}"><polygon points="${pts(face)}"/></clipPath>
+      <polygon points="${pts(face)}" fill="${fit === "logo" ? "#fff" : id === "contact" ? "#62202f" : "#0a1730"}"/>`;
+    if (file) s += `<g clip-path="url(#c-${id})"><image href="../app/assets/${file}" x="${x + pad}" y="${y + pad}" width="${w - pad * 2}" height="${h - pad * 2}" preserveAspectRatio="xMidYMid ${fit === "logo" ? "meet" : "slice"}"/></g>`;
+    else s += `<path transform="translate(${c.x - 40} ${c.y - 30})" d="M0 8a8 8 0 0 1 8-8h64a8 8 0 0 1 8 8v2L40 36 0 10zM0 22l36 23a8 8 0 0 0 8 0l36-23v30a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#ff949b"/>`;
+    s += `<polygon points="${pts(face)}" fill="none" stroke="${colour}" stroke-width="${id === "about" ? 12 : 8}" stroke-linejoin="round"/>`;
+  }
+
+  for (const [name, id, x, y] of names) {
+    s += `<text x="${x}" y="${y + 22}" text-anchor="middle" font-family="Overpass" font-size="64" font-weight="800" letter-spacing="-1.3" fill="${hue[id]}" stroke="#050b18" stroke-width="16" stroke-linejoin="round" paint-order="stroke">${name}</text>`;
+  }
+  document.getElementById("map").innerHTML = s + "</g>";
 </script>
