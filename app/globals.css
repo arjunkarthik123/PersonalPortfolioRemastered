@@ -74,6 +74,7 @@ body {
 .place, .region-label { position: absolute; left: 0; top: 0; }
 .map:not([data-ready]) :is(.place, .region-label) { visibility: hidden; }
 .place { width: 0; height: 0; }
+.place:hover { z-index: 1; }
 .place:focus-visible { outline: none; }
 .place:focus-visible .place-label { outline: 3px solid var(--route); outline-offset: 2px; }
 .place-cell {

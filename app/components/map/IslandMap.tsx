@@ -82,6 +82,11 @@ const swells = Array.from({ length: 34 }, (_, i) => ({
 }));
 const WAVE_FRAME = 1000 / 30;
 
+// How much a place grows when hovered, and the spring that takes it there.
+const POP = 0.16;
+const POP_STIFFNESS = 420;
+const POP_DAMPING = 22;
+
 interface Camera {
   x: number;
   y: number;
@@ -111,6 +116,9 @@ interface Engine {
   dirty: boolean;
   selected: number;
   hovered: number;
+  /** Places growing or shrinking: how far along (1 is fully popped) and how fast. */
+  pops: Map<number, { at: number; speed: number }>;
+  lastStep: number;
   reduced: boolean;
   waves: boolean;
   waveClock: number;
@@ -261,6 +269,8 @@ export default function IslandMap() {
       dirty: true,
       selected: -1,
       hovered: -1,
+      pops: new Map(),
+      lastStep: 0,
       reduced: motion.matches,
       waves: !motion.matches,
       waveClock: 0,
@@ -353,6 +363,24 @@ export default function IslandMap() {
         busy = true;
       }
 
+      // Hovered places spring up, and settle back when left.
+      const dt = clamp((now - e.lastStep) / 1000, 0, 0.032);
+      e.lastStep = now;
+      if (e.reduced) e.pops.clear();
+      else if (e.hovered >= 0 && !e.pops.has(e.hovered)) e.pops.set(e.hovered, { at: 0, speed: 0 });
+      e.pops.forEach((pop, node) => {
+        const goal = node === e.hovered ? 1 : 0;
+        if (pop.at === goal && pop.speed === 0) return;
+        pop.speed += ((goal - pop.at) * POP_STIFFNESS - pop.speed * POP_DAMPING) * dt;
+        pop.at += pop.speed * dt;
+        if (Math.abs(goal - pop.at) < 0.004 && Math.abs(pop.speed) < 0.05) {
+          pop.at = goal;
+          pop.speed = 0;
+          if (!goal) e.pops.delete(node);
+        }
+        busy = true;
+      });
+
       const moved = busy || e.dirty;
       if (moved) draw(drawn);
       if (moved || (e.waves && now - e.waveLast >= WAVE_FRAME)) {
@@ -401,6 +429,8 @@ export default function IslandMap() {
       }
       seaCtx.globalAlpha = 1;
     };
+
+    const growth = (node: number) => 1 + POP * (e.pops.get(node)?.at ?? 0);
 
     const draw = (drawn: Point[]) => {
       const dpr = canvas.width / e.width;
@@ -458,7 +488,14 @@ export default function IslandMap() {
         ctx.lineWidth = (chosen ? 13 : near ? 10 : 6) / Math.max(s, 0.3);
         ctx.strokeStyle = chosen ? ROUTE : near ? "#e0f2fe" : mix(hues[p.region.id], [255, 255, 255], 0.25);
         ctx.globalAlpha = e.reveal < 1 ? clamp((front - homeTree.cost[p.node] / farthest) / 0.25, 0, 1) : 1;
+        const grow = growth(p.node);
+        const c = cells[p.node];
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(grow, grow);
+        ctx.translate(-c.x, -c.y);
         ctx.stroke(paths[p.node]);
+        ctx.restore();
         ctx.globalAlpha = 1;
       });
 
@@ -481,7 +518,7 @@ export default function IslandMap() {
       placeStops.forEach((p) => {
         place(`go:${p.id}`, cells[p.node].x, cells[p.node].y);
         const el = layer.current.get(`cell:${p.id}`);
-        if (el) el.style.transform = `scale(${s.toFixed(4)})`;
+        if (el) el.style.transform = `scale(${(s * growth(p.node)).toFixed(4)})`;
         const label = layer.current.get(`label:${p.id}`);
         if (label) label.style.transform = `translate(-50%, ${((p.id === "about" ? 124 : 72) * s + 7).toFixed(1)}px)`;
       });
