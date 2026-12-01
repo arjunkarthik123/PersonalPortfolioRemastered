@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import Navbar from "./components/navigation";
-import FlowyBackground from "./components/FlowyBackground";
-import Footer from "./components/Footer";
+import { Overpass } from "next/font/google";
 import "./globals.css";
+
+const overpass = Overpass({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-overpass" });
 
 export const metadata: Metadata = {
   // Origin only: Next.js adds the GitHub Pages base path to image URLs itself.
@@ -49,15 +49,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="antialiased min-h-screen text-slate-100 bg-[#050b18] overflow-x-hidden selection:bg-blue-600 selection:text-white">
-        <FlowyBackground />
-        <header>
-          <Navbar />
-        </header>
-        <main className="relative z-10">{children}</main>
-        <Footer />
-      </body>
+    <html lang="en" className={overpass.variable}>
+      <body>{children}</body>
     </html>
   );
 }
