@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { FaEnvelope } from "react-icons/fa";
+import SocialLinks from "../SocialLinks";
 import Story from "../Story";
-import { basePath, places, placesIn, regions, resumeFile, type RegionId } from "../../data/places";
+import { basePath, places, placesIn, regions, resumeFile, type Place, type RegionId } from "../../data/places";
 import {
   cells,
   dijkstra,
@@ -71,6 +72,16 @@ const cellIcons: Record<string, React.ElementType> = {
   contact: FaEnvelope,
 };
 
+/** What the hover card says under a place's title. */
+function cardLines(place: Place): string[] {
+  if (place.id === "contact") return ["Email, phone, LinkedIn and GitHub"];
+  if (place.region === "projects") return [place.skills?.slice(0, 3).join(", "), place.period].filter((x): x is string => Boolean(x));
+  const role = place.roles?.[0];
+  const more = (place.roles?.length ?? 1) - 1;
+  const earlier = more ? `${more} earlier ${more > 1 ? "roles" : "role"}` : undefined;
+  return [role?.role ?? place.org, role?.period ?? place.period, earlier].filter((x): x is string => Boolean(x));
+}
+
 // Rows of swell, fixed to the world so they move with the map. The pattern repeats in every direction.
 const SWELL_TOP = -420, SWELL_GAP = 70;
 const swells = Array.from({ length: 34 }, (_, i) => ({
@@ -119,6 +130,13 @@ interface Engine {
   /** Places growing or shrinking: how far along (1 is fully popped) and how fast. */
   pops: Map<number, { at: number; speed: number }>;
   lastStep: number;
+  /** The place whose hover card is showing, and the size of that card. */
+  card: number;
+  cardWidth: number;
+  cardHeight: number;
+  placeCard: () => void;
+  /** Where the zoom buttons are, so labels can keep clear of them. */
+  zoomBox: DOMRect | null;
   reduced: boolean;
   waves: boolean;
   waveClock: number;
@@ -139,7 +157,7 @@ function freeRect(width: number, height: number, open: boolean, introBottom: num
   if (sheet(width)) return { x0: 0, y0: open ? 0 : introBottom + 18, x1: width, y1: height - (open ? height * 0.58 : 166) };
   const panel = open ? Math.min(460, width * 0.5) : 0;
   return wide(width)
-    ? { x0: open ? 250 : 300, y0: 40, x1: width - panel, y1: height - 88 }
+    ? { x0: open ? 250 : 300, y0: 64, x1: width - panel, y1: height - 84 }
     : { x0: 0, y0: open ? 80 : introBottom + 18, x1: width - panel, y1: height - 130 };
 }
 
@@ -163,6 +181,7 @@ function viewOf(e: Engine, stop: Stop | null): Camera {
 export default function IslandMap() {
   const [selected, setSelected] = useState<Stop | null>(null);
   const [ready, setReady] = useState(false);
+  const [hint, setHint] = useState<Stop | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -271,6 +290,11 @@ export default function IslandMap() {
       hovered: -1,
       pops: new Map(),
       lastStep: 0,
+      card: -1,
+      cardWidth: 0,
+      cardHeight: 0,
+      placeCard: () => {},
+      zoomBox: null,
       reduced: motion.matches,
       waves: !motion.matches,
       waveClock: 0,
@@ -295,6 +319,7 @@ export default function IslandMap() {
       // The intro is cut short while a story is open, so keep the last measurement.
       const intro = root.querySelector(".intro")!.getBoundingClientRect();
       if (intro.height && !root.dataset.open) e.introBottom = intro.bottom;
+      e.zoomBox = root.querySelector(".zoom")!.getBoundingClientRect();
       root.style.setProperty("--intro-bottom", `${Math.round(e.introBottom)}px`);
       canvas.width = Math.round(e.width * dpr);
       canvas.height = Math.round(e.height * dpr);
@@ -430,6 +455,26 @@ export default function IslandMap() {
       seaCtx.globalAlpha = 1;
     };
 
+    // The hover card sits above its place, or below the label where there is no room.
+    const placeCard = () => {
+      const el = layer.current.get("card");
+      if (!el || e.card < 0) return;
+      const { x, y, s } = e.cam;
+      const c = cells[e.card];
+      const f = freeRect(e.width, e.height, Boolean(root.dataset.open), e.introBottom);
+      const cx = (c.x - x) * s + e.width / 2;
+      const cy = (c.y - y) * s + e.height / 2;
+      const r = (e.card === home.node ? 124 : 72) * s;
+      const lo = f.x0 + 8;
+      const px = clamp(cx - e.cardWidth / 2, lo, Math.max(lo, f.x1 - 8 - e.cardWidth));
+      const above = cy - r * (1 + POP) - 8 - e.cardHeight;
+      const below = cy + r + 40;
+      const py = above < 70 && below + e.cardHeight < e.height - 8 ? below : Math.max(8, above);
+      el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+      el.style.visibility = "visible";
+    };
+    e.placeCard = placeCard;
+
     const growth = (node: number) => 1 + POP * (e.pops.get(node)?.at ?? 0);
 
     const draw = (drawn: Point[]) => {
@@ -520,9 +565,23 @@ export default function IslandMap() {
         const el = layer.current.get(`cell:${p.id}`);
         if (el) el.style.transform = `scale(${(s * growth(p.node)).toFixed(4)})`;
         const label = layer.current.get(`label:${p.id}`);
-        if (label) label.style.transform = `translate(-50%, ${((p.id === "about" ? 124 : 72) * s + 7).toFixed(1)}px)`;
+        if (label) {
+          const below = (p.id === "about" ? 124 : 72) * s + 7;
+          const px = (cells[p.node].x - left) * s;
+          const py = (cells[p.node].y - top) * s;
+          const half = p.place.label.length * 4.2 + 8;
+          const z = e.zoomBox;
+          const covered = z && px + half > z.left && px - half < z.right && py + below + 26 > z.top && py + below < z.bottom;
+          label.style.transform = covered ? `translate(-50%, calc(-100% - ${below.toFixed(1)}px))` : `translate(-50%, ${below.toFixed(1)}px)`;
+        }
       });
-      regionLabels.forEach((r) => place(`region:${r.id}`, r.x, r.y, " translate(-50%, -50%)"));
+      const barred = Boolean(root.dataset.open) && !sheet(e.width);
+      regionLabels.forEach((r) => {
+        place(`region:${r.id}`, r.x, r.y, " translate(-50%, -50%)");
+        // The site links cover the top of the map while a story is open, and the panel names the region.
+        layer.current.get(`region:${r.id}`)?.classList.toggle("region-label-hidden", barred && (r.y - top) * s < 96);
+      });
+      placeCard();
       const whole = viewOf(e, null);
       root.toggleAttribute("data-whole", Math.abs(s / whole.s - 1) < 0.01 && Math.hypot(x - whole.x, y - whole.y) * s < 4);
       root.dataset.zoom = s < 0.42 ? "far" : s < 0.58 ? "mid" : "near";
@@ -656,7 +715,9 @@ export default function IslandMap() {
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape" && selected) close();
+      if (ev.key !== "Escape") return;
+      if (selected) close();
+      else setHint(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -692,11 +753,38 @@ export default function IslandMap() {
     e.dirty = true;
   };
 
-  const hover = (stop: Stop) => ({
-    onPointerEnter: (ev: React.PointerEvent) => ev.pointerType === "mouse" && previewRoute(stop),
-    onPointerLeave: () => previewRoute(null),
-    onBlur: () => previewRoute(null),
+  const leave = () => {
+    previewRoute(null);
+    setHint(null);
+  };
+  const hover = (stop: Stop, card = false) => ({
+    onPointerEnter: (ev: React.PointerEvent) => {
+      if (ev.pointerType !== "mouse") return;
+      previewRoute(stop);
+      if (card) setHint(stop);
+    },
+    onPointerLeave: leave,
+    onBlur: leave,
   });
+
+  // Measure and place the hover card, and note where the zoom buttons are.
+  const card = hint?.place && hint.id !== selected?.id ? hint : null;
+  useEffect(() => {
+    const e = engineRef.current;
+    const el = layer.current.get("card");
+    if (!e) return;
+    e.card = card && el ? card.node : -1;
+    if (!el) return;
+    e.cardWidth = el.offsetWidth;
+    e.cardHeight = el.offsetHeight;
+    e.placeCard();
+  }, [card]);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (!e) return;
+    e.zoomBox = rootRef.current!.querySelector(".zoom")!.getBoundingClientRect();
+    e.dirty = true;
+  }, [selected]);
 
   const cellBoxes = useMemo(
     () =>
@@ -757,8 +845,12 @@ export default function IslandMap() {
               data-region={stop.region.id}
               aria-current={selected?.id === stop.id ? "location" : undefined}
               onClick={() => open(stop.id)}
-              onFocus={(ev) => ev.currentTarget.matches(":focus-visible") && previewRoute(stop, true)}
-              {...hover(stop)}
+              onFocus={(ev) => {
+                if (!ev.currentTarget.matches(":focus-visible")) return;
+                previewRoute(stop, true);
+                setHint(stop);
+              }}
+              {...hover(stop, true)}
             >
               <span ref={keep(`cell:${stop.id}`)} className="place-cell" style={{ ...box, clipPath: clip }}>
                 {picture ? (
@@ -773,6 +865,14 @@ export default function IslandMap() {
             </button>
           );
         })}
+        {card?.place && (
+          <div key={card.id} ref={keep("card")} className="card" data-region={card.region.id} aria-hidden="true">
+            <strong>{card.place.title}</strong>
+            {cardLines(card.place).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
+        )}
       </div>
 
       <header className="intro">
@@ -803,6 +903,7 @@ export default function IslandMap() {
 
       <nav className="site-links" aria-label="Site">
         <a href={`${basePath}/list`}>List</a>
+        <SocialLinks />
         <a href={`${basePath}/${resumeFile}`} download={resumeFile}>
           Resume
         </a>

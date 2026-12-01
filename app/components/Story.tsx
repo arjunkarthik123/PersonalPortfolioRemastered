@@ -22,6 +22,11 @@ export default function Story({ place, level = 2, headingId }: StoryProps) {
           <Image src={image.src} alt={image.alt} fill sizes="(max-width: 767px) 100vw, 640px" />
         </div>
       )}
+      {!image && place.cell?.fit === "logo" && (
+        <div className="story-logo">
+          <Image src={place.cell.src} alt="" fill sizes="200px" />
+        </div>
+      )}
 
       <Title className="story-title" id={headingId} tabIndex={headingId ? -1 : undefined}>
         {place.title}

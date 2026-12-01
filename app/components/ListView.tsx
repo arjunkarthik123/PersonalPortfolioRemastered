@@ -1,3 +1,4 @@
+import SocialLinks from "./SocialLinks";
 import Story from "./Story";
 import { basePath, placesIn, regions, resumeFile, type RegionId } from "../data/places";
 
@@ -14,6 +15,7 @@ export default function ListView({ only }: { only?: RegionId[] }) {
         <nav aria-label="Site">
           <a href={`${basePath}/`}>Map</a>
           {only && <a href={`${basePath}/list`}>Full list</a>}
+          <SocialLinks />
           <a href={`${basePath}/${resumeFile}`} download={resumeFile}>
             Resume
           </a>
