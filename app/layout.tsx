@@ -25,9 +25,6 @@ export const metadata: Metadata = {
     "Distributed Systems",
   ],
   authors: [{ name: "Arjun Karthik" }],
-  icons: {
-    icon: "/favicon.ico",
-  },
   openGraph: {
     type: "website",
     siteName: "Arjun Karthik",

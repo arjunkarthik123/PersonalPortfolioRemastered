@@ -5,6 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FaLinkedinIn, FaGithub, FaBars, FaTimes, FaFileDownload, FaEnvelope } from "react-icons/fa";
 
+// Plain <a> tags skip the GitHub Pages base path, and <Link> loses the #section
+// when navigating to the homepage of the static export, so add the path here.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -93,7 +97,7 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <a
                 key={link.name}
-                href={link.href}
+                href={`${basePath}${link.href}`}
                 onClick={(e) => handleLinkClick(e, link.href)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
                   activeSection === link.section && pathname === "/"
@@ -166,7 +170,7 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <a
                 key={link.name}
-                href={link.href}
+                href={`${basePath}${link.href}`}
                 onClick={(e) => handleLinkClick(e, link.href)}
                 className={`py-2 px-3 rounded-lg text-sm font-medium transition ${
                   activeSection === link.section && pathname === "/"

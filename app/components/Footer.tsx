@@ -4,6 +4,10 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { FaLinkedinIn, FaGithub, FaEnvelope, FaArrowUp } from "react-icons/fa";
 
+// Plain <a> tags skip the GitHub Pages base path, and <Link> loses the #section
+// when navigating to the homepage of the static export, so add the path here.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function Footer() {
   const pathname = usePathname();
 
@@ -111,7 +115,7 @@ export default function Footer() {
               ) : (
                 <a
                   key={link.name}
-                  href={link.href}
+                  href={`${basePath}${link.href}`}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   className="hover:text-cyan-300 transition-colors duration-200"
                 >
