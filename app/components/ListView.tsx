@@ -1,10 +1,10 @@
 import SocialLinks from "./SocialLinks";
 import Story from "./Story";
-import { basePath, placesIn, regions, resumeFile, type RegionId } from "../data/places";
+import { basePath, listOrder, placesIn, regions, resumeFile, type RegionId } from "../data/places";
 
 /** Everything on the map as a plain page. Pass regions to show only some of it. */
 export default function ListView({ only }: { only?: RegionId[] }) {
-  const shown = regions.filter((r) => !only || only.includes(r.id));
+  const shown = listOrder.filter((id) => !only || only.includes(id)).map((id) => regions.find((r) => r.id === id)!);
 
   return (
     <div className="list">
@@ -41,7 +41,7 @@ export default function ListView({ only }: { only?: RegionId[] }) {
             <section key={r.id} id={r.id} data-region={r.id} className="list-region">
               <Heading className="list-region-name">{r.name}</Heading>
               {placesIn(r.id).map((p) => (
-                <Story key={p.id} place={p} level={only ? 2 : 3} />
+                <Story key={p.id} place={p} level={only ? 2 : 3} inList />
               ))}
             </section>
           );

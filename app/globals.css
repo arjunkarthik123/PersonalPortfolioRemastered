@@ -288,7 +288,14 @@ body {
 .list-region > .story { max-width: 70ch; margin-top: 48px; }
 .list-region-name + .story { margin-top: 28px; }
 .list .story-image { height: 320px; }
-.list .story-image.story-image-portrait { float: right; margin: 0 0 16px 32px; }
+.story-pair { display: flex; gap: 12px; margin-bottom: 20px; }
+.story-pair .story-image.story-image-portrait { flex: none; margin: 0; }
+.story-pair .story-logo { flex: none; width: 220px; height: auto; margin: 0; }
+@media (min-width: 900px) {
+  .story-pair { float: right; margin: 0 0 16px 32px; }
+  .list-region > .story:has(.story-pair) { max-width: none; }
+  .story-pair ~ * { max-width: 70ch; }
+}
 
 /* Between phones and desktops the legend moves to the bottom */
 
@@ -343,7 +350,9 @@ body {
   .story-image { height: 180px; }
   .list { padding: 12px 20px 64px; }
   .list .story-image { height: 220px; }
-  .list .story-image.story-image-portrait { float: none; width: 140px; height: 140px; margin: 0 0 20px; }
+  .story .story-pair .story-image.story-image-portrait { width: 140px; height: 140px; }
+  .story-pair .story-logo { flex: 0 1 220px; }
+  .story-pair .story-logo img { padding: 12px; }
   .intro h1 { font-size: 1.5rem; }
   .site-links { gap: 14px; font-size: 1rem; }
   .social { font-size: 1.25rem; }

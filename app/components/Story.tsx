@@ -7,20 +7,32 @@ interface StoryProps {
   /** 2 in the map panel; 3 in the list, where the region name is the h2. */
   level?: 2 | 3;
   headingId?: string;
+  inList?: boolean;
 }
 
-export default function Story({ place, level = 2, headingId }: StoryProps) {
+export default function Story({ place, level = 2, headingId, inList }: StoryProps) {
   const Title = level === 2 ? "h2" : "h3";
   const Sub = level === 2 ? "h3" : "h4";
   const { image, paper } = place;
+  const affiliation = inList ? place.affiliation : undefined;
+  const picture = image && (
+    <div className={`story-image ${image.fit ? `story-image-${image.fit}` : ""}`}>
+      <Image src={image.src} alt={image.alt} fill sizes="(max-width: 767px) 100vw, 640px" />
+    </div>
+  );
   const facts = [place.period, place.location].filter(Boolean).join(", ");
 
   return (
     <article className="story">
-      {image && (
-        <div className={`story-image ${image.fit ? `story-image-${image.fit}` : ""}`}>
-          <Image src={image.src} alt={image.alt} fill sizes="(max-width: 767px) 100vw, 640px" />
+      {affiliation ? (
+        <div className="story-pair">
+          {picture}
+          <div className="story-logo">
+            <Image src={affiliation.src} alt={affiliation.alt} fill sizes="220px" />
+          </div>
         </div>
+      ) : (
+        picture
       )}
       {!image && place.cell?.fit === "logo" && (
         <div className="story-logo">

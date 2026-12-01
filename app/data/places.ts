@@ -5,6 +5,7 @@ import citi from "../assets/citi.svg";
 import flute from "../assets/flute.jpg";
 import industry from "../assets/industry.jpg";
 import island from "../assets/island.png";
+import engineering from "../assets/mcmaster_engineering.svg";
 import mcmaster from "../assets/macLogo.svg";
 import medical from "../assets/medical_insurance.svg";
 import medt from "../assets/medt.png";
@@ -44,12 +45,14 @@ export interface Place {
   skills?: string[];
   /** Picture shown at the top of the story. */
   image?: { src: StaticImageData; alt: string; fit?: "contain" | "portrait" };
+  /** Logo shown beside the picture on the list page. */
+  affiliation?: { src: StaticImageData; alt: string };
   /** What fills the place's cell on the map. Places without one use an icon. */
   cell?: { src: StaticImageData; fit: "cover" | "logo" };
   link?: { href: string; text: string };
 }
 
-// The order here is the order of the legend, the list view and the next/previous buttons.
+// The order here is the order of the legend and the next/previous buttons.
 export const regions: Region[] = [
   { id: "about", name: "About me", intro: "Who I am and what I work with." },
   { id: "projects", name: "Projects", intro: "Things I have built, from messaging to machine learning." },
@@ -58,6 +61,8 @@ export const regions: Region[] = [
   { id: "academia", name: "Academia", intro: "Natural language processing research and teaching at McMaster." },
   { id: "contact", name: "Contact", intro: "How to reach me." },
 ];
+
+export const listOrder: RegionId[] = ["about", "coops", "academia", "projects", "extracurriculars", "contact"];
 
 export const places: Place[] = [
   {
@@ -70,6 +75,7 @@ export const places: Place[] = [
     summary:
       "I am a final-year Software Engineering & Management student specializing in distributed systems, cloud microservices, and applied machine learning. My degree combines software engineering with finance, accounting and marketing, so I can turn technical work into commercial results.",
     image: { src: arjun, alt: "Arjun Karthik smiling in front of a tree", fit: "portrait" },
+    affiliation: { src: engineering, alt: "McMaster University Engineering" },
     cell: { src: arjun, fit: "cover" },
   },
 
@@ -303,7 +309,7 @@ export const places: Place[] = [
     region: "academia",
     label: "Undergraduate Research Assistant",
     title: "Undergraduate Research Assistant",
-    org: "McMaster University, Faculty of Engineering",
+    org: "McMaster University, Faculty of Engineering, Department of Computing & Software",
     period: "May 2026 – Present",
     location: "Hamilton, ON",
     points: [
