@@ -4,7 +4,7 @@ import { coursework, skills, type Place } from "../data/places";
 
 interface StoryProps {
   place: Place;
-  /** 2 in the map panel; 3 in the list, where the region name is the h2. */
+  /** 2 in the map panel; 3 in the overview, where the region name is the h2. */
   level?: 2 | 3;
   headingId?: string;
   inList?: boolean;

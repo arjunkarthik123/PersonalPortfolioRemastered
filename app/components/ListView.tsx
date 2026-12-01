@@ -1,10 +1,10 @@
 import SocialLinks from "./SocialLinks";
 import Story from "./Story";
-import { basePath, listOrder, placesIn, regions, resumeFile, type RegionId } from "../data/places";
+import { basePath, placesIn, regions, resumeFile, type RegionId } from "../data/places";
 
 /** Everything on the map as a plain page. Pass regions to show only some of it. */
 export default function ListView({ only }: { only?: RegionId[] }) {
-  const shown = listOrder.filter((id) => !only || only.includes(id)).map((id) => regions.find((r) => r.id === id)!);
+  const shown = regions.filter((r) => !only || only.includes(r.id));
 
   return (
     <div className="list">
@@ -14,7 +14,7 @@ export default function ListView({ only }: { only?: RegionId[] }) {
         </p>
         <nav aria-label="Site">
           <a href={`${basePath}/`}>Map</a>
-          {only && <a href={`${basePath}/list`}>Full list</a>}
+          {only && <a href={`${basePath}/overview`}>Overview</a>}
           <SocialLinks />
           <a href={`${basePath}/${resumeFile}`} download={resumeFile}>
             Resume
@@ -25,7 +25,7 @@ export default function ListView({ only }: { only?: RegionId[] }) {
       <main>
         {!only && (
           <>
-            <h1>Everything, in one list</h1>
+            <h1>Overview</h1>
             <nav className="list-contents" aria-label="Sections">
               {shown.map((r) => (
                 <a key={r.id} href={`#${r.id}`} data-region={r.id}>

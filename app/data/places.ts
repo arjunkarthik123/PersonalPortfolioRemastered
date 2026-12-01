@@ -45,24 +45,22 @@ export interface Place {
   skills?: string[];
   /** Picture shown at the top of the story. */
   image?: { src: StaticImageData; alt: string; fit?: "contain" | "portrait" };
-  /** Logo shown beside the picture on the list page. */
+  /** Logo shown beside the picture on the overview page. */
   affiliation?: { src: StaticImageData; alt: string };
   /** What fills the place's cell on the map. Places without one use an icon. */
   cell?: { src: StaticImageData; fit: "cover" | "logo" };
   link?: { href: string; text: string };
 }
 
-// The order here is the order of the legend and the next/previous buttons.
+// The order here is the order of the legend, the overview and the next/previous buttons.
 export const regions: Region[] = [
   { id: "about", name: "About me", intro: "Who I am and what I work with." },
-  { id: "projects", name: "Projects", intro: "Things I have built, from messaging to machine learning." },
   { id: "coops", name: "Co-ops", intro: "Three software roles in finance, manufacturing and e-commerce." },
-  { id: "extracurriculars", name: "Extracurriculars", intro: "Leading a society, playing the flute and building a prosthetic hand." },
   { id: "academia", name: "Academia", intro: "Natural language processing research and teaching at McMaster." },
+  { id: "projects", name: "Projects", intro: "Things I have built, from messaging to machine learning." },
+  { id: "extracurriculars", name: "Extracurriculars", intro: "Leading a society, playing the flute and building a prosthetic hand." },
   { id: "contact", name: "Contact", intro: "How to reach me." },
 ];
-
-export const listOrder: RegionId[] = ["about", "coops", "academia", "projects", "extracurriculars", "contact"];
 
 export const places: Place[] = [
   {

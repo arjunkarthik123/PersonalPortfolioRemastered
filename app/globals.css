@@ -59,7 +59,12 @@ body {
   inset: 0;
   overflow: hidden;
   background: var(--sea);
+  /* Shown anyway after a while, in case the script never gets going. */
+  animation: late-fade-in 0.9s ease-out 6s both;
 }
+.map[data-ready] { animation: fade-in 0.9s ease-in-out both; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes late-fade-in { from { opacity: 0; } }
 .map-surface {
   position: absolute;
   inset: 0;
@@ -144,12 +149,11 @@ body {
   line-height: 1.35;
   pointer-events: none;
   visibility: hidden;
-  animation: card-in 0.16s ease-out;
+  animation: fade-in 0.16s ease-out;
 }
 .card strong { font-size: 1.0625rem; line-height: 1.25; text-wrap: balance; }
 .card span { color: var(--quiet); }
 .map-surface[data-dragging] .card { display: none; }
-@keyframes card-in { from { opacity: 0; } }
 
 /* Map controls */
 
@@ -273,9 +277,9 @@ body {
 .noscript { position: absolute; inset: auto 0 0; padding: 24px; background: var(--panel); text-align: center; }
 .noscript a { text-decoration: underline; }
 
-/* List view */
+/* Overview */
 
-.list { max-width: 1040px; margin: 0 auto; padding: 24px 32px 96px; }
+.list { max-width: 1040px; margin: 0 auto; padding: 24px 32px 96px; animation: fade-in 0.9s ease-in-out; }
 .list-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; }
 .list-header nav { display: flex; align-items: center; gap: 22px; font-weight: 600; }
 .list-name { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -324,7 +328,7 @@ body {
   .zoom { right: 16px; bottom: 84px; }
   .map[data-open] .legend { right: min(460px, 50vw); }
   .map[data-open] .site-links .social { display: none; }
-  .map[data-open] .intro h1 { font-size: 1.625rem; }
+  .map[data-open] .intro h1 { width: min-content; font-size: 1.625rem; }
 }
 
 @media (max-width: 767px) {
@@ -353,14 +357,14 @@ body {
   .story .story-pair .story-image.story-image-portrait { width: 140px; height: 140px; }
   .story-pair .story-logo { flex: 0 1 220px; }
   .story-pair .story-logo img { padding: 12px; }
-  .intro h1 { font-size: 1.5rem; }
+  .intro h1 { width: min-content; font-size: 1.5rem; }
   .site-links { gap: 14px; font-size: 1rem; }
   .social { font-size: 1.25rem; }
 }
 
 @media (max-width: 359px) {
   .intro h1 { font-size: 1.25rem; }
-  .site-links { gap: 11px; font-size: 0.9375rem; }
+  .site-links { gap: 9px; font-size: 0.9375rem; }
 }
 
 @media (max-height: 480px) {
@@ -368,7 +372,12 @@ body {
   .map::after { display: none; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .map, .map[data-ready], .list { animation-duration: 1ms; }
+}
+
 @media print {
+  .list { animation: none; }
   body { background: #fff; color: #000; }
   .list-header nav, .list-contents, .story-image, .story-logo { display: none; }
   .list-region-name, .story-org, .story-facts { color: #000; }

@@ -9,13 +9,13 @@ A portfolio you explore as an island. Each region holds part of my experience, a
 | Region | Places |
 | --- | --- |
 | About me | Background, coursework and skills |
-| Projects | SQRChat, Island Pathfinder, Insurance Classifier, LA Crime Detection |
 | Co-ops | Citi, Veoneer, Transpire |
-| Extracurriculars | MEMS, Flute Ensemble, MES, MED-T |
 | Academia | Undergraduate Research Assistant, Undergraduate Teaching Assistant |
+| Projects | SQRChat, Island Pathfinder, Insurance Classifier, LA Crime Detection |
+| Extracurriculars | MEMS, Flute Ensemble, MES, MED-T |
 | Contact | Email, phone, LinkedIn, GitHub and resume |
 
-Prefer plain text? Everything is also on the [list page](https://arjunkarthik123.github.io/PersonalPortfolioRemastered/list).
+Prefer plain text? Everything is also on the [overview page](https://arjunkarthik123.github.io/PersonalPortfolioRemastered/overview).
 
 ## How it works
 

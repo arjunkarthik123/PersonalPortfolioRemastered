@@ -91,6 +91,10 @@ const swells = Array.from({ length: 34 }, (_, i) => ({
   phase: i * 1.7,
   dash: [150 + ((i * 41) % 170), 130 + ((i * 67) % 210)],
 }));
+// The page fades in (see .map in globals.css), then the colour spreads.
+const FADE_TIME = 900;
+const LONGEST_WAIT = 1500;
+
 const WAVE_FRAME = 1000 / 30;
 
 // How much a place grows when hovered, and the spring that takes it there.
@@ -284,7 +288,7 @@ export default function IslandMap() {
       trails: new Map(),
       preview: [],
       reveal: motion.matches ? 1 : 0,
-      revealStart: performance.now(),
+      revealStart: Infinity,
       dirty: true,
       selected: -1,
       hovered: -1,
@@ -592,7 +596,7 @@ export default function IslandMap() {
     let live = true;
     resize();
     // The intro can wrap differently once the web font arrives.
-    document.fonts.ready.then(() => live && resize());
+    const fonts = document.fonts.ready.then(() => live && resize());
 
     const onHash = () => {
       const stop = stopFromHash(window.location.hash);
@@ -607,7 +611,15 @@ export default function IslandMap() {
       travel(first, true);
     }
     raf = requestAnimationFrame(step);
-    setReady(true);
+
+    // Fade in once the font and pictures are here, so nothing pops in part-way.
+    const pictures = Array.from(root.querySelectorAll<HTMLImageElement>(".place img"), (img) => img.decode().catch(() => {}));
+    const tooLong = new Promise((done) => setTimeout(done, LONGEST_WAIT));
+    Promise.race([Promise.all([fonts, ...pictures]), tooLong]).then(() => {
+      if (!live) return;
+      e.revealStart = performance.now() + FADE_TIME;
+      setReady(true);
+    });
 
     return () => {
       live = false;
@@ -902,7 +914,7 @@ export default function IslandMap() {
       </nav>
 
       <nav className="site-links" aria-label="Site">
-        <a href={`${basePath}/list`}>List</a>
+        <a href={`${basePath}/overview`}>Overview</a>
         <SocialLinks />
         <a href={`${basePath}/${resumeFile}`} download={resumeFile}>
           Resume
@@ -975,8 +987,9 @@ export default function IslandMap() {
       )}
 
       <noscript>
+        <style>{".map { animation: none; }"}</style>
         <p className="noscript">
-          The map needs JavaScript. <a href={`${basePath}/list`}>Read everything as a list</a>.
+          The map needs JavaScript. <a href={`${basePath}/overview`}>Read the overview</a>.
         </p>
       </noscript>
     </div>
