@@ -5,6 +5,8 @@ import Footer from "./components/Footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Origin only: Next.js adds the GitHub Pages base path to image URLs itself.
+  metadataBase: new URL("https://arjunkarthik123.github.io"),
   title: "Arjun Karthik | Software Engineering & Management Portfolio",
   description:
     "Personal portfolio of Arjun Karthik — Final-year Software Engineering & Management (B.Eng.Mgt) student at McMaster University. Experience at Citi, Veoneer, Transpire Technologies, Academic Teaching, and MEMS Leadership.",
@@ -25,6 +27,16 @@ export const metadata: Metadata = {
   authors: [{ name: "Arjun Karthik" }],
   icons: {
     icon: "/favicon.ico",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Arjun Karthik",
+    title: "Arjun Karthik | Software Engineering & Management",
+    description:
+      "Final-year Software Engineering & Management student at McMaster University. Previously at Citi and Veoneer.",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
