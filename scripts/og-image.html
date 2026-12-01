@@ -11,17 +11,15 @@
   body { background: #050b18; }
   #card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #050b18; font-family: Overpass, "Segoe UI", sans-serif; color: #eaf1fb; }
   svg { position: absolute; inset: 0; }
-  .text { position: absolute; left: 60px; top: 84px; width: 400px; }
+  .text { position: absolute; left: 60px; top: 122px; width: 400px; }
   h1 { font-size: 104px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
-  .role { margin-top: 26px; font-size: 31px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-  .prev { margin-top: 14px; font-size: 25px; line-height: 1.3; color: #a3b5d1; }
+  .role { margin-top: 26px; font-size: 29px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 </style>
 <div id="card">
   <svg id="map" width="1200" height="630" viewBox="0 0 1200 630"></svg>
   <div class="text">
     <h1>Arjun<br />Karthik</h1>
     <p class="role">Software Engineering &amp;<br />Management at McMaster</p>
-    <p class="prev">Previously at Citi<br />and Veoneer</p>
   </div>
 </div>
 <script type="module">
@@ -48,30 +46,13 @@
     medt: ["medt.png", "logo"], nlp: ["nlp_lab.png", "logo"], teaching: ["macLogo.svg", "logo"],
     about: ["arjun.png", "cover"],
   };
-  const names = [["Academia", "academia", 600, 42], ["Co-ops", "coops", 1780, 42], ["Projects", "projects", 600, 1465], ["Extracurriculars", "extracurriculars", 1780, 1465]];
+  const names = [["Co-ops", "coops", 600, 42], ["Academia", "academia", 1780, 42], ["Projects", "projects", 600, 1465], ["Extracurriculars", "extracurriculars", 1780, 1465]];
 
   const mix = (a, b, t) => `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",")})`;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const regionOf = (c) => regions[c.t - 2];
   const shape = (c) => c.v.map((i) => ({ x: verts[i * 2], y: verts[i * 2 + 1] }));
   const pts = (list) => list.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
-
-  // Dijkstra from the portrait to Citi, over land.
-  const from = places.about, goal = places.citi;
-  const cost = cells.map(() => Infinity), prev = [], done = new Set();
-  cost[from] = 0;
-  for (;;) {
-    let u = -1;
-    cost.forEach((d, i) => { if (!done.has(i) && d < (u < 0 ? Infinity : cost[u])) u = i; });
-    if (u < 0 || u === goal) break;
-    done.add(u);
-    for (const v of cells[u].n) {
-      const d = cost[u] + Math.hypot(cells[u].x - cells[v].x, cells[u].y - cells[v].y);
-      if (d < cost[v]) [cost[v], prev[v]] = [d, u];
-    }
-  }
-  const route = [];
-  for (let u = goal; u !== undefined; u = prev[u]) route.unshift(cells[u]);
 
   let s = `<g transform="translate(${OX} ${OY}) scale(${S})">`;
 
@@ -95,12 +76,9 @@
     s += `<polygon points="${pts(shape(c))}" fill="${fill}" fill-opacity="${c.t > 1 ? 1 : c.t ? 0.7 : 0.45}" stroke="#050b18" stroke-opacity="${c.t > 1 ? 1 : 0.4}" stroke-width="3"/>`;
   });
 
-  s += `<polyline points="${pts(route)}" fill="none" stroke="#050b18" stroke-width="22" stroke-linejoin="round"/>
-    <polyline points="${pts(route)}" fill="none" stroke="#7dd3fc" stroke-width="14" stroke-linejoin="round"/>`;
-
   // Places, drawn larger than on the site so they read at preview size.
   for (const [id, node] of Object.entries(places)) {
-    const c = cells[node], grow = id === "about" ? 1.5 : 1.25, colour = id === "citi" || id === "about" ? "#7dd3fc" : hue[regionOf(c)];
+    const c = cells[node], grow = id === "about" ? 1.5 : 1.25, colour = id === "about" ? "#7dd3fc" : hue[regionOf(c)];
     const face = shape(c).map((p) => ({ x: c.x + (p.x - c.x) * grow, y: c.y + (p.y - c.y) * grow }));
     const xs = face.map((p) => p.x), ys = face.map((p) => p.y);
     const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
