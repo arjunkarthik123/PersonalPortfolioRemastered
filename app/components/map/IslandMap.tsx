@@ -91,8 +91,8 @@ const swells = Array.from({ length: 34 }, (_, i) => ({
   phase: i * 1.7,
   dash: [150 + ((i * 41) % 170), 130 + ((i * 67) % 210)],
 }));
-// The page fades in (see .map in globals.css), then the colour spreads.
-const FADE_TIME = 900;
+// The colour spreads while the page fades in, over the same time (see .map in globals.css).
+const FADE_TIME = 1200;
 const LONGEST_WAIT = 1500;
 
 const WAVE_FRAME = 1000 / 30;
@@ -352,7 +352,7 @@ export default function IslandMap() {
       let busy = false;
 
       if (e.reveal < 1) {
-        e.reveal = clamp((now - e.revealStart) / 1400, 0, 1);
+        e.reveal = clamp((now - e.revealStart) / FADE_TIME, 0, 1);
         busy = true;
       }
 
@@ -617,7 +617,7 @@ export default function IslandMap() {
     const tooLong = new Promise((done) => setTimeout(done, LONGEST_WAIT));
     Promise.race([Promise.all([fonts, ...pictures]), tooLong]).then(() => {
       if (!live) return;
-      e.revealStart = performance.now() + FADE_TIME;
+      e.revealStart = performance.now();
       setReady(true);
     });
 

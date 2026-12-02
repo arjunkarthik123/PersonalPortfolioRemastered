@@ -62,7 +62,8 @@ body {
   /* Shown anyway after a while, in case the script never gets going. */
   animation: late-fade-in 0.9s ease-out 6s both;
 }
-.map[data-ready] { animation: fade-in 0.9s ease-in-out both; }
+/* Lasts as long as FADE_TIME in IslandMap.tsx, so the colour finishes with it. */
+.map[data-ready] { animation: fade-in 1.2s ease-in-out both; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes late-fade-in { from { opacity: 0; } }
 .map-surface {
